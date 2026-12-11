@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101216">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Nebula 启动器</title>
+<style>
+:root{
+  --bg:#101216;
+  --panel:#191c22;
+  --panel2:#22262e;
+  --line:#2b303a;
+  --text:#e9ebef;
+  --dim:#898f9c;
+  --accent:#5b8cff;
+  --accent-soft:rgba(91,140,255,.13);
+  --ok:#6fcf97;
+  --warn:#e5c07b;
+  --err:#e06c75;
+  --radius:12px;
+  --tabh:calc(70px + env(safe-area-inset-bottom));
+}
+[data-theme="light"]{
+  --bg:#f2f3f5;
+  --panel:#ffffff;
+  --panel2:#e9ecf0;
+  --line:#dde1e7;
+  --text:#1b1f26;
+  --dim:#6b7280;
+  --accent:#3b6fe0;
+  --accent-soft:rgba(59,111,224,.10);
+  --ok:#2f9e63;
+  --warn:#b8860b;
+  --err:#c0392b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;user-select:none}
+button,input{font-family:inherit}
+.ic{width:20px;height:20px;display:block}
+.app{position:relative;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+header{flex-shrink:0;padding:calc(14px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:9px;z-index:6}
+.brand{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
+.logo{width:38px;height:38px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);color:var(--text);display:grid;place-items:center;flex-shrink:0}
+.logo .ic{width:21px;height:21px}
+.brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{font-size:11px;color:var(--dim);margin:2px 0 0}
+.ib{width:44px;height:44px;flex-shrink:0;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--dim);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
+.ib:active{background:var(--panel2)}
+.ib .ic{width:20px;height:20px}
+
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 14px calc(var(--tabh) + 22px);scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.page{display:none}
+.page.active{display:block;animation:in .2s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec{font-size:11px;font-weight:700;color:var(--dim);letter-spacing:1.2px;margin:20px 4px 9px;text-transform:uppercase}
+
+.hero{border-radius:var(--radius);padding:20px;border:1px solid var(--line);background:var(--panel)}
+.hero-top{display:flex;align-items:center;gap:14px}
+.iconbox{width:60px;height:60px;border-radius:11px;flex-shrink:0;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--text)}
+.iconbox .ic{width:30px;height:30px}
+.hero h2{margin:0;font-size:19px;font-weight:700;line-height:1.3}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin-top:7px}
+.hero .desc{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.5}
+.launch{width:100%;min-height:60px;margin-top:16px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:opacity .15s}
+.launch:active{opacity:.85}
+.launch .rowic .ic{width:21px;height:21px}
+.launch small{display:block;font-size:11px;font-weight:400;opacity:.8;margin-top:2px}
+.launch .ltxt{display:flex;flex-direction:column;align-items:flex-start}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.qbtn{min-height:48px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.qbtn:active{background:var(--panel2)}
+.qbtn .ic{width:17px;height:17px;color:var(--dim)}
+.dlbar{display:flex;align-items:center;gap:12px;margin-top:10px;padding:11px 12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line)}
+.dltext{flex:1;min-width:0}
+.dltext b{display:block;font-size:13px;font-weight:700}
+.dltext span{display:block;font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlbtn{min-height:40px;padding:0 15px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;flex-shrink:0}
+.dlbtn .ic{width:16px;height:16px}
+.dlbtn:active{opacity:.7}
+.dlbtn.done{color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 5px;text-align:center}
+.stat b{display:block;font-size:14px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-size:10px;color:var(--dim)}
+
+.searchbar{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 13px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.searchbar .ic{width:18px;height:18px;color:var(--dim);flex-shrink:0}
+.searchbar input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}
+.searchbar input::placeholder{color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:4px}
+.dir{display:flex;align-items:center;gap:12px;min-height:74px;padding:12px;border-radius:9px;cursor:pointer}
+.dir+.dir{border-top:1px solid var(--line)}
+.dir.sel{background:var(--accent-soft)}
+.dir .dico{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);color:var(--dim);flex-shrink:0}
+.dir .dico .ic{width:20px;height:20px}
+.dir .dtxt{flex:1;min-width:0}
+.dir .dtxt b{display:block;font-size:14px;font-weight:700}
+.dir .dtxt span{display:block;font-size:11px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dir .dtxt .path{font-size:10px;opacity:.75}
+.lditem{display:flex;align-items:center;gap:12px;min-height:72px;padding:11px 12px;border-radius:9px}
+.lditem+.lditem{border-top:1px solid var(--line)}
+.lditem .lico{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);flex-shrink:0;font-size:19px}
+.lditem .ltxt{flex:1;min-width:0}
+.lditem .ltxt b{display:block;font-size:14px;font-weight:700}
+.lditem .ltxt span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.ver{display:flex;align-items:center;gap:12px;min-height:74px;padding:10px;border-radius:9px;cursor:pointer}
+.ver+.ver{border-top:1px solid var(--line)}
+.ver.sel{background:var(--accent-soft)}
+.ver.sel .check{background:var(--accent);border-color:var(--accent);color:#fff}
+.vico{width:42px;height:42px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
+.vico .ic{width:21px;height:21px}
+.vtxt{flex:1;min-width:0}
+.vtxt b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtxt span{display:block;font-size:11px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);flex-shrink:0}
+.check{width:22px;height:22px;border-radius:5px;border:1.5px solid var(--line);flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:transparent}
+.dlmark{font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px;flex-shrink:0;border:1px solid var(--line)}
+.dlmark.no{color:var(--err);background:rgba(224,108,117,.10)}
+.dlmark.yes{color:var(--ok);background:rgba(111,207,151,.10)}
+.dlmark.part{color:var(--warn);background:rgba(229,192,123,.10)}
+.vdel{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--dim);display:grid;place-items:center;flex-shrink:0;cursor:pointer}
+.vdel .ic{width:15px;height:15px}
+.vdel:active{color:var(--err)}
+
+.row{display:flex;align-items:center;gap:13px;min-height:62px;padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);cursor:pointer;margin-bottom:9px}
+.rico{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--panel2);color:var(--dim);flex-shrink:0}
+.rico .ic{width:18px;height:18px}
+.rtxt{flex:1;min-width:0}
+.rtxt b{display:block;font-size:13px;font-weight:700}
+.rtxt span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.rval{font-size:12px;color:var(--dim);font-weight:600;max-width:45%;text-align:right}
+.sw{width:46px;height:27px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;flex-shrink:0;transition:background .2s}
+.sw::after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:var(--dim);top:2px;left:2px;transition:left .2s,background .2s}
+.sw.on{background:var(--accent);border-color:var(--accent)}
+.sw.on::after{left:21px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}
+.chip{min-height:42px;padding:0 15px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.hint{font-size:11px;color:var(--dim);line-height:1.6;padding:2px 4px}
+.slider{width:100%;height:42px;accent-color:var(--accent);cursor:pointer}
+
+nav{position:absolute;left:0;right:0;bottom:0;height:var(--tabh);padding-bottom:env(safe-area-inset-bottom);display:flex;background:var(--panel);border-top:1px solid var(--line);z-index:20}
+nav button{flex:1;border:0;background:none;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;cursor:pointer}
+nav button .ico{display:grid;place-items:center;color:inherit}
+nav button .ic{width:22px;height:22px}
+nav button.active{color:var(--accent)}
+
+/* 横屏：左侧侧栏 + 右侧内容 */
+body.land .app{max-width:none;flex-direction:row}
+body.land header{position:absolute;left:196px;top:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 22px 8px;pointer-events:none}
+body.land header .brand,body.land header .ib{pointer-events:auto}
+body.land main{margin-left:196px;padding:calc(72px + env(safe-area-inset-top)) 22px 26px}
+body.land main>section{max-width:980px;margin-left:auto;margin-right:auto}
+body.land nav{left:0;top:0;bottom:0;width:196px;height:auto;padding:16px 11px calc(14px + env(safe-area-inset-bottom));flex-direction:column;justify-content:flex-start;gap:6px;border-top:0;border-right:1px solid var(--line);background:var(--panel)}
+body.land nav button{width:100%;min-height:54px;flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:13px;padding:0 14px;border-radius:9px;font-size:13px}
+body.land nav button.active{background:var(--accent-soft)}
+body.land .page.active{animation:none}
+body.land .hero{display:grid;grid-template-columns:minmax(220px,1fr) minmax(260px,340px);grid-template-rows:auto auto;gap:14px 24px;align-items:center;padding:22px 24px}
+body.land .hero-top{grid-column:1;grid-row:1/3}
+body.land .launch{grid-column:2;grid-row:1;margin:0;min-height:68px}
+body.land .quick{grid-column:2;grid-row:2;margin:0}
+body.land #verList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+body.land #verList .ver{border:1px solid var(--line)}
+body.land #verList .ver+.ver{border-top:1px solid var(--line)}
+body.land .sec{margin-top:17px}
+body.land .sheet{max-width:540px}
+body.land .logbox{height:220px}
+@media (orientation:landscape) and (max-height:430px){
+  body.land nav{padding-top:9px;gap:4px}
+  body.land nav button{min-height:45px;font-size:12px}
+  body.land main{padding-top:calc(62px + env(safe-area-inset-top))}
+  body.land header{padding-top:calc(8px + env(safe-area-inset-top))}
+  body.land header .brand p{display:none}
+}
+
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.sheet{width:100%;max-width:430px;border-radius:14px;padding:21px;background:var(--panel);border:1px solid var(--line)}
+.sheet h3{margin:0;font-size:16px;display:flex;align-items:center;gap:9px;font-weight:700}
+.spin{width:17px;height:17px;border-radius:50%;border:2px solid var(--panel2);border-top-color:var(--accent);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pbar{height:7px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:16px 0 12px}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent);transition:width .35s ease}
+.logbox{height:180px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px;font:11.5px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);user-select:text;-webkit-user-select:text}
+.logbox div{white-space:pre-wrap;word-break:break-all}
+.logbox .e{color:var(--err)}
+.logbox .w{color:var(--warn)}
+.stop{width:100%;min-height:48px;margin-top:13px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:600;font-size:13px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 20px);transform:translate(-50%,14px);opacity:0;pointer-events:none;z-index:80;background:var(--text);color:var(--bg);font-size:12px;font-weight:700;padding:10px 18px;border-radius:7px;transition:.25s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+body.land .toast{bottom:24px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo" data-ic="cube"></div>
+      <div style="min-width:0">
+        <h1>Nebula 启动器</h1>
+        <p id="subtitle">在手机上，重新定义你的世界</p>
+      </div>
+    </div>
+    <button class="ib" id="layoutBtn" title="切换到横屏布局"></button>
+    <button class="ib" id="themeBtn" title="切换主题"></button>
+  </header>
+
+  <main>
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-top">
+          <div class="iconbox" id="heroCube"></div>
+          <div style="min-width:0">
+            <h2 id="heroName">1.20.1 Forge</h2>
+            <span class="pill" id="heroType">Forge · 24 个模组</span>
+            <div class="desc" id="heroDesc">光影 + 模组，稳定可用</div>
+          </div>
+        </div>
+        <button class="launch" id="launchBtn"><span class="rowic" id="playIc"></span><span class="ltxt">启动游戏<small id="launchSub">1.20.1 Forge · Java 21</small></span></button>
+        <div class="dlbar">
+          <div class="dltext"><b id="dlState">尚未下载</b><span id="dlSize">先把游戏文件下载到本机</span></div>
+          <button class="dlbtn" id="dlBtn"><span data-ic="down"></span><span id="dlBtnTxt">下载</span></button>
+        </div>
+        <div class="quick">
+          <button class="qbtn" data-go="versions"><span data-ic="layers"></span>切换版本</button>
+          <button class="qbtn" data-go="loaders"><span data-ic="bolt"></span>模组加载器</button>
+        </div>
+        <div class="quick" style="margin-top:9px">
+          <button class="qbtn" data-go="dirs"><span data-ic="folder"></span>目录：<b id="dirName" style="margin-left:4px">主目录</b></button>
+          <button class="qbtn" data-go="settings"><span data-ic="gear"></span>启动设置</button>
+        </div>
+      </div>
+      <div class="sec">当前配置</div>
+      <div class="stats">
+        <div class="stat"><b id="stJava">Java 21</b><span>运行环境</span></div>
+        <div class="stat"><b id="stRen">Turnip</b><span>渲染器</span></div>
+        <div class="stat"><b id="stRam">3 GB</b><span>内存分配</span></div>
+      </div>
+      <div class="sec">提示</div>
+      <div class="hint" id="homeHint">点「启动游戏」会先检查环境。26.x 版本必须选 Java 25，否则会在日志里报错并告诉你怎么改。</div>
+    </section>
+
+    <section class="page" id="page-versions">
+      <div class="searchbar"><span data-ic="search"></span><input id="verSearch" type="search" placeholder="搜索版本号，如 1.20.1 / 26.3" autocomplete="off"></div>
+      <div class="chips" id="typeChips" style="margin-bottom:10px"></div>
+      <div class="sec" id="verCount">加载中…</div>
+      <div class="card" id="verList"></div>
+      <div class="hint" style="margin-top:12px">全部版本来自 Mojang 官方清单。红=未下载，绿=已下载。点名称选中，点右侧下载。</div>
+    </section>
+
+    <section class="page" id="page-loaders">
+      <div class="sec">模组加载器 · 选游戏版本</div>
+      <div class="searchbar"><span data-ic="search"></span><input id="loaderMc" type="search" placeholder="MC 版本，如 1.20.1 / 26.3" value="1.20.1" autocomplete="off"></div>
+      <div class="chips" id="loaderTabs" style="margin-bottom:10px"></div>
+      <div class="sec" id="loaderCount">选择版本后点查询</div>
+      <div class="card" id="loaderList"></div>
+      <button class="qbtn" id="loaderQuery" style="width:100%;margin:12px 0"><span data-ic="search"></span>查询可用加载器</button>
+      <div class="hint">Forge / Fabric / NeoForge 均从官方源获取安装包，下载到当前目录。NeoForge 源若不可达会提示。</div>
+    </section>
+
+    <section class="page" id="page-dirs">
+      <div class="sec">目录指向 · 下载存到哪个目录</div>
+      <div class="card" id="dirList"></div>
+      <button class="qbtn" id="addDir" style="width:100%;margin:12px 0"><span data-ic="plus"></span>新增目录</button>
+      <div class="hint">每个目录的文件互相隔离。切换目录后，下载和启动都指向该目录。路径会在接入 Native 后真正写入。</div>
+    </section>
+
+    <section class="page" id="page-account">
+      <div class="sec">账户</div>
+      <div class="row" id="accRow">
+        <div class="rico" data-ic="user"></div>
+        <div class="rtxt"><b id="accName">Steve</b><span id="accType">离线账户 · 本地存档</span></div>
+        <div class="rval">已选中</div>
+      </div>
+      <div class="row" id="addAcc"><div class="rico" data-ic="plus"></div><div class="rtxt"><b>添加账户</b><span>离线 / 微软登录（示意）</span></div></div>
+      <div class="hint">离线账户不需要联网，皮肤为默认；微软账户需要浏览器登录。</div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="sec">Java 版本</div>
+      <div class="chips" id="javaChips"></div>
+      <div class="hint">26.1 ~ 26.3 需要 Java 25；老版本用 17 / 21 更稳。</div>
+
+      <div class="sec">渲染器</div>
+      <div class="chips" id="renChips"></div>
+      <div class="hint">26.2 起需要 Vulkan 1.2，骁龙 888 建议 Turnip。</div>
+
+      <div class="sec">内存分配 <span id="ramVal" style="float:right;color:var(--accent)">3 GB</span></div>
+      <input class="slider" id="ram" type="range" min="1" max="8" step="1" value="3">
+
+      <div class="sec">分辨率 <span id="resVal" style="float:right;color:var(--accent)">100%</span></div>
+      <input class="slider" id="res" type="range" min="50" max="150" step="10" value="100">
+
+      <div class="sec">其他</div>
+      <div class="row" data-go="account"><div class="rico" data-ic="user"></div><div class="rtxt"><b>账户</b><span id="accName2">Steve</span></div><div class="rval">›</div></div>
+      <div class="row" id="isoRow"><div class="rico" data-ic="box"></div><div class="rtxt"><b>版本隔离</b><span>每个版本独立存档与模组</span></div><div class="sw on" id="isoSw"></div></div>
+      <div class="row" id="logRow"><div class="rico" data-ic="file"></div><div class="rtxt"><b>查看启动日志</b><span>最近一次启动记录</span></div><div class="rval">›</div></div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-tab="home"><span class="ico" data-ic="home"></span>主页</button>
+    <button data-tab="versions"><span class="ico" data-ic="layers"></span>版本</button>
+    <button data-tab="loaders"><span class="ico" data-ic="bolt"></span>加载器</button>
+    <button data-tab="dirs"><span class="ico" data-ic="folder"></span>目录</button>
+    <button data-tab="settings"><span class="ico" data-ic="gear"></span>设置</button>
+  </nav>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <h3><div class="spin" id="spin"></div><span id="logTitle">正在启动</span></h3>
+    <div class="pbar"><i id="pbar"></i></div>
+    <div class="logbox" id="logbox"></div>
+    <button class="stop" id="stopBtn">停止启动</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* Nebula Launcher Core —— 真实启动核心
+   来源规范：Mojang version_manifest_v2 / version JSON / rules / assets index
+   浏览器内可完成：清单解析、继承合并、规则过滤、classpath 组装、参数替换、真实下载与 SHA-1 校验
+   真正启动进程需 Native 注入 window.NebulaBridge
+*/
+const Core=(()=>{
+  const META='https://launchermeta.mojang.com/mc/game/version_manifest_v2.json';
+  const cache={manifest:null,versions:{},files:new Map()};
+  const ENV_DEFAULT={os:'linux',arch:'x64',osVersion:''};
+  const DB_NAME='nebula_launcher_files';
+  const DB_STORE='files';
+  let _db=null;
+  let _scope='default';
+
+  function setScope(scope){_scope=(scope||'default').toString()}
+  function getScope(){return _scope}
+  function openDB(){
+    return new Promise(resolve=>{
+      if(_db)return resolve(_db);
+      if(!self.indexedDB)return resolve(null);
+      try{
+        const req=self.indexedDB.open(DB_NAME,1);
+        req.onupgradeneeded=()=>{
+          const d=req.result;
+          if(!d.objectStoreNames.contains(DB_STORE))d.createObjectStore(DB_STORE);
+        };
+        req.onsuccess=()=>{_db=req.result;resolve(_db)};
+        req.onerror=()=>resolve(null);
+      }catch(e){resolve(null)}
+    });
+  }
+  function dbKey(id,path){return _scope+'\u0000'+id+'\u0000'+path}
+  function keyPrefix(id){return _scope+'\u0000'+(id||'')}
+  async function dbPut(id,path,rec){
+    const d=await openDB();
+    if(!d)return false;
+    return new Promise(res=>{
+      try{
+        const t=d.transaction(DB_STORE,'readwrite');
+        t.objectStore(DB_STORE).put(rec,dbKey(id,path));
+        t.oncomplete=()=>res(true);
+        t.onerror=()=>res(false);
+      }catch(e){res(false)}
+    });
+  }
+  async function dbGet(id,path){
+    const d=await openDB();
+    if(!d)return null;
+    return new Promise(res=>{
+      try{
+        const q=d.transaction(DB_STORE,'readonly').objectStore(DB_STORE).get(dbKey(id,path));
+        q.onsuccess=()=>res(q.result||null);
+        q.onerror=()=>res(null);
+      }catch(e){res(null)}
+    });
+  }
+  async function dbKeys(id){
+    const d=await openDB();
+    if(!d)return [];
+    const prefix=keyPrefix(id);
+    return new Promise(res=>{
+      try{
+        const q=d.transaction(DB_STORE,'readonly').objectStore(DB_STORE).getAllKeys();
+        q.onsuccess=()=>res((q.result||[]).map(String).filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length)));
+        q.onerror=()=>res([]);
+      }catch(e){res([])}
+    });
+  }
+  async function dbDelete(id){
+    const d=await openDB();
+    if(!d)return 0;
+    const keys=await dbKeys(id);
+    return new Promise(res=>{
+      try{
+        const t=d.transaction(DB_STORE,'readwrite');
+        keys.forEach(k=>t.objectStore(DB_STORE).delete(dbKey(id,k)));
+        t.oncomplete=()=>res(keys.length);
+        t.onerror=()=>res(0);
+      }catch(e){res(0)}
+    });
+  }
+  async function storedFiles(id){
+    const keys=await dbKeys(id);
+    const out=[];
+    for(const k of keys){const r=await dbGet(id,k);if(r)out.push(r)}
+    return out;
+  }
+  async function scopeStats(){
+    const d=await openDB();
+    if(!d)return {files:0,bytes:0};
+    const prefix=_scope+'\u0000';
+    return new Promise(res=>{
+      try{
+        const q=d.transaction(DB_STORE,'readonly').objectStore(DB_STORE).openCursor();
+        let files=0,bytes=0;
+        q.onsuccess=()=>{
+          const c=q.result;
+          if(c){
+            if(String(c.key).startsWith(prefix)){files++;bytes+=(c.value&&c.value.size)||0}
+            c.continue();
+          }else res({files,bytes});
+        };
+        q.onerror=()=>res({files,bytes});
+      }catch(e){res({files:0,bytes:0})}
+    });
+  }
+
+  async function jget(url){
+    const r=await fetch(url);
+    if(!r.ok)throw new Error('HTTP '+r.status+' '+url);
+    return r.json();
+  }
+  async function jtext(url){
+    const r=await fetch(url);
+    if(!r.ok)throw new Error('HTTP '+r.status+' '+url);
+    return r.text();
+  }
+  const LOADER_URLS={
+    forgePromo:'https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json',
+    fabricLoader:'https://meta.fabricmc.net/v2/versions/loader/',
+    fabricInstaller:'https://meta.fabricmc.net/v2/versions/installer',
+    neoMeta:'https://maven.neoforged.net/api/maven/latest/version/releases/net.neoforged/neoforge',
+    neoMaven:'https://maven.neoforged.net/releases/net/neoforged/neoforge/'
+  };
+  async function loaderVersions(kind,mcVersion){
+    if(kind==='forge'){
+      const d=await jget(LOADER_URLS.forgePromo);
+      const p=d.promos||{};
+      const out=[];
+      Object.keys(p).filter(k=>k.startsWith(mcVersion+'-')).forEach(k=>{
+        const tag=k.slice(mcVersion.length+1);
+        const ver=p[k];
+        out.push({
+          id:ver,kind:'forge',mc:mcVersion,tag,version:ver,
+          file:'forge-'+mcVersion+'-'+ver+'-installer.jar',
+          url:'https://maven.minecraftforge.net/net/minecraftforge/forge/'+mcVersion+'-'+ver+'/forge-'+mcVersion+'-'+ver+'-installer.jar'
+        });
+      });
+      const seen=new Set();
+      return out.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true}).sort((a,b)=>b.id.localeCompare(a.id));
+    }
+    if(kind==='fabric'){
+      const list=await jget(LOADER_URLS.fabricLoader+encodeURIComponent(mcVersion));
+      const inst=await jget(LOADER_URLS.fabricInstaller);
+      const installer=(inst||[]).find(x=>x.stable)||(inst||[])[0];
+      const arr=(list||[]).map(x=>({
+        id:x.loader.version,kind:'fabric',mc:mcVersion,tag:x.loader.stable?'stable':'nightly',version:x.loader.version,
+        file:'fabric-loader-'+x.loader.version+'.jar',
+        url:mavenUrl('net.fabricmc','fabric-loader',x.loader.version,'fabric-loader-'+x.loader.version+'.jar'),
+        installerUrl:installer&&installer.url,
+        intermediary:x.intermediary&&x.intermediary.maven,
+        libs:x.launcherMeta&&x.launcherMeta.libraries
+      }));
+      return arr.sort((a,b)=>{
+        // 按数字段比较，让新版本在前
+        const pa=a.version.split(/[.+-]/).map(x=>parseInt(x,10)||0);
+        const pb=b.version.split(/[.+-]/).map(x=>parseInt(x,10)||0);
+        for(let i=0;i<Math.max(pa.length,pb.length);i++){
+          if((pb[i]||0)!==(pa[i]||0))return (pb[i]||0)-(pa[i]||0);
+        }
+        return 0;
+      });
+    }
+    if(kind==='neoforge'){
+      // NeoForge 版本形如 26.3.0.119 / 21.1.268，前缀匹配 MC 版本
+      let versions=[];
+      try{
+        const d=await jget(LOADER_URLS.neoMeta+'?filter='+encodeURIComponent(mcVersion));
+        versions=[d.version].filter(Boolean);
+      }catch(e){
+        // Meta API 不可达时回退到 maven-metadata.xml
+        const xml=await jtext(LOADER_URLS.neoMaven+'maven-metadata.xml');
+        const all=[...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(m=>m[1]);
+        versions=all.filter(v=>v.startsWith(mcVersion+'.'));
+      }
+      return versions.map(v=>({
+        id:v,kind:'neoforge',mc:mcVersion,tag:'release',version:v,
+        file:'neoforge-'+v+'-installer.jar',
+        url:LOADER_URLS.neoMaven+v+'/neoforge-'+v+'-installer.jar'
+      })).sort((a,b)=>b.id.localeCompare(a.id));
+    }
+    throw new Error('未知加载器类型: '+kind);
+  }
+  function mavenUrl(group,artifact,version,file){
+    return 'https://maven.fabricmc.net/'+group.replace(/\./g,'/')+'/'+artifact+'/'+version+'/'+file;
+  }
+  function loaderFileSpec(item){
+    const files=[{
+      path:'loaders/'+item.kind+'/'+item.mc+'/'+item.file,
+      url:item.url,
+      sha1:item.sha1||null,
+      size:item.size||null
+    }];
+    if(item.installerUrl)files.push({
+      path:'loaders/'+item.kind+'/'+item.mc+'/fabric-installer.jar',
+      url:item.installerUrl,
+      sha1:null,size:null
+    });
+    return files;
+  }
+  async function downloadLoader(item,onLog){
+    const log=(t,k)=>onLog&&onLog(t,k);
+    const files=loaderFileSpec(item);
+    log('[加载器] '+item.kind+' '+item.version+'（MC '+item.mc+'）');
+    log('[加载器] 下载 '+files.length+' 个文件到当前目录');
+    const res=await downloadAll(files,(done,all,f,ok,cached)=>{
+      log('[加载器] '+done+'/'+all+' '+(cached?'缓存 ':'')+f.path.split('/').pop()+(ok?' ✓':' ✗'));
+    },item.kind+':'+item.mc+':'+item.id);
+    return {res,ok:res.every(x=>x.ok),files};
+  }
+  async function manifest(){
+    if(!cache.manifest)cache.manifest=await jget(META);
+    return cache.manifest;
+  }
+  async function version(id){
+    if(cache.versions[id])return cache.versions[id];
+    const m=await manifest();
+    const e=m.versions.find(v=>v.id===id);
+    if(!e)throw new Error('版本不存在: '+id);
+    const v=await jget(e.url);
+    v._id=id;
+    if(v.inheritsFrom)v._parent=await version(v.inheritsFrom);
+    cache.versions[id]=v;
+    return v;
+  }
+  function dedupe(a){
+    const s=new Set();
+    return a.filter(x=>{
+      const k=typeof x==='string'?x:JSON.stringify(x);
+      if(s.has(k))return false;
+      s.add(k);
+      return true;
+    });
+  }
+  function full(v){
+    if(!v._parent)return v;
+    const p=full(v._parent);
+    const gA=(p.arguments&&p.arguments.game)||[];
+    const vA=(v.arguments&&v.arguments.game)||[];
+    const jA=(p.arguments&&p.arguments.jvm)||[];
+    const vJ=(v.arguments&&v.arguments.jvm)||[];
+    return Object.assign({},p,v,{
+      libraries:dedupe([...(p.libraries||[]),...(v.libraries||[])]),
+      arguments:{game:dedupe([...gA,...vA]),jvm:dedupe([...jA,...vJ])},
+      mainClass:v.mainClass||p.mainClass,
+      assetIndex:v.assetIndex||p.assetIndex,
+      assets:v.assets||p.assets,
+      downloads:Object.assign({},p.downloads||{},v.downloads||{})
+    });
+  }
+  function matchRules(rules,env){
+    if(!rules||!rules.length)return true;
+    let allow=false;
+    for(const r of rules){
+      let m=true;
+      if(r.os){
+        if(r.os.name&&r.os.name!==env.os)m=false;
+        if(r.os.arch&&r.os.arch!==env.arch)m=false;
+        if(r.os.version){try{if(!new RegExp(r.os.version).test(env.osVersion||''))m=false}catch(e){}}
+      }
+      if(m)allow=r.action==='allow';
+    }
+    return allow;
+  }
+  function libArtifacts(v,env){
+    const jars=[],natives=[];
+    for(const lib of v.libraries||[]){
+      if(!matchRules(lib.rules,env))continue;
+      const d=lib.downloads||{};
+      if(d.artifact)jars.push({name:lib.name,path:d.artifact.path,url:d.artifact.url,sha1:d.artifact.sha1,size:d.artifact.size});
+      if(lib.natives&&d.classifiers){
+        const key=lib.natives[env.os]||lib.natives.linux;
+        if(key&&d.classifiers[key])natives.push({name:lib.name,path:d.classifiers[key].path,url:d.classifiers[key].url,sha1:d.classifiers[key].sha1,size:d.classifiers[key].size});
+      }
+    }
+    return {jars,natives};
+  }
+  function subst(s,vars){
+    if(Array.isArray(s))return s.map(x=>subst(x,vars));
+    if(typeof s!=='string')return s;
+    return s.replace(/\$\{([^}]+)\}/g,(m,k)=>(k in vars?String(vars[k]):m));
+  }
+  function expandArgs(arr,vars,env){
+    const out=[];
+    for(const item of arr||[]){
+      if(typeof item==='string'){out.push(subst(item,vars));continue}
+      if(!item||typeof item!=='object')continue;
+      if(item.rules&&!matchRules(item.rules,env))continue;
+      const val=item.value;
+      if(Array.isArray(val))val.forEach(x=>out.push(subst(String(x),vars)));
+      else if(val!==undefined&&val!==null)out.push(subst(String(val),vars));
+    }
+    return out;
+  }
+  function buildPlan(v,opt,env){
+    env=Object.assign({},ENV_DEFAULT,env||{});
+    const fv=full(v);
+    const dirs=opt.dirs||{};
+    const arts=libArtifacts(fv,env);
+    const sep=opt.separator||':';
+    const jarName=fv.id+'.jar';
+    const clientPath='versions/'+fv.id+'/'+jarName;
+    const cp=[...arts.jars.map(a=>dirs.librariesDir+'/'+a.path),dirs.versionsDir+'/'+clientPath];
+    const vars={
+      auth_player_name:opt.username||'Steve',
+      version_name:fv.id,
+      game_directory:dirs.gameDir||'.',
+      assets_root:dirs.assetsDir||'.',
+      assets_index_name:(fv.assetIndex&&fv.assetIndex.id)||fv.assets||'1.20',
+      auth_uuid:opt.uuid||'00000000-0000-0000-0000-000000000000',
+      auth_access_token:opt.token||'nebula.offline',
+      auth_xuid:'',clientid:'',
+      user_type:opt.userType||'legacy',
+      version_type:fv.type||'release',
+      resolution_width:opt.width||1280,
+      resolution_height:opt.height||720,
+      quickPlayPath:opt.quickPlayPath||'',
+      quickPlaySingleplayer:'',
+      quickPlayMultiplayer:'',
+      quickPlayRealms:'',
+      classpath:cp.join(sep),
+      classpath_separator:sep,
+      library_directory:dirs.librariesDir||'.',
+      natives_directory:dirs.nativeDir||'.',
+      launcher_name:'Nebula',
+      launcher_version:'1.0',
+      java_executable:dirs.javaExecutable||'java',
+      primary_jar:dirs.versionsDir+'/'+clientPath,
+      path:dirs.loggingDir+'/log4j2.xml'
+    };
+    const rawJvm=(fv.arguments&&fv.arguments.jvm)||['-Djava.library.path=${natives_directory}','-cp','${classpath}'];
+    const rawGame=(fv.arguments&&fv.arguments.game)||[];
+    const jvm=expandArgs(rawJvm,vars,env);
+    const game=expandArgs(rawGame,vars,env);
+    const downloads=[];
+    if(fv.downloads&&fv.downloads.client)downloads.push({path:clientPath,url:fv.downloads.client.url,sha1:fv.downloads.client.sha1,size:fv.downloads.client.size});
+    arts.jars.forEach(a=>downloads.push({path:a.path,url:a.url,sha1:a.sha1,size:a.size}));
+    arts.natives.forEach(a=>downloads.push({path:a.path,url:a.url,sha1:a.sha1,size:a.size,unpack:true}));
+    if(fv.assetIndex)downloads.push({path:'indexes/'+fv.assetIndex.id+'.json',url:fv.assetIndex.url,sha1:fv.assetIndex.sha1,size:fv.assetIndex.size});
+    if(fv.logging&&fv.logging.client&&fv.logging.client.file){
+      const f=fv.logging.client.file;
+      downloads.push({path:'logging/'+(f.id.endsWith('.xml')?f.id:f.id+'.xml'),url:f.url,sha1:f.sha1,size:f.size});
+    }
+    const heap=opt.ram?'-Xmx'+Math.round(opt.ram*1024)+'m':null;
+    const memArgs=opt.javaMajor&&opt.javaMajor<9?['-Xmx'+Math.round((opt.ram||2)*1024)+'m']:[];
+    return {
+      id:fv.id,
+      type:fv.type,
+      mainClass:fv.mainClass,
+      javaMajor:(fv.javaVersion&&fv.javaVersion.majorVersion)||8,
+      assetIndex:(fv.assetIndex&&fv.assetIndex.id)||fv.assets,
+      classpath:cp,
+      jvm:heap?[heap,...jvm]:jvm,
+      game,
+      downloads,
+      vars,
+      dirs,
+      memArgs
+    };
+  }
+  async function sha1(buf){
+    if(!self.crypto||!self.crypto.subtle)return null;
+    const d=await self.crypto.subtle.digest('SHA-1',buf);
+    return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  async function downloadAll(files,onProgress,versionId){
+    const out=[];
+    for(let i=0;i<files.length;i++){
+      if(self._nebulaAbort)throw new Error('已中止下载');
+      const f=files[i];
+      let buf=null,hash=null,ok=false,fromCache=false;
+      const saved=versionId?await dbGet(versionId,f.path):null;
+      if(saved&&saved.sha1===f.sha1&&saved.size===(f.size||saved.size)){
+        buf=saved.buf;hash=saved.sha1;ok=true;fromCache=true;
+      }else{
+        const r=await fetch(f.url);
+        if(!r.ok)throw new Error('下载失败 '+f.path+' (HTTP '+r.status+')');
+        buf=await r.arrayBuffer();
+        hash=await sha1(buf);
+        ok=!f.sha1||hash===null||hash===f.sha1;
+        if(ok&&versionId)await dbPut(versionId,f.path,{buf,sha1:hash,size:buf.byteLength,time:Date.now()});
+      }
+      cache.files.set(f.path,{buf,hash,ok});
+      out.push({path:f.path,size:buf.byteLength,sha1:hash,ok,fromCache});
+      onProgress&&onProgress(i+1,files.length,f,ok,fromCache);
+    }
+    return out;
+  }
+  async function versionStatus(id,env){
+    const v=await version(id);
+    const plan=buildPlan(v,{ram:3},env);
+    const stored=await storedFiles(id);
+    const map=new Map(stored.map(s=>[s.path,s]));
+    let have=0,bytes=0;
+    plan.downloads.forEach(f=>{
+      const s=map.get(f.path);
+      if(s&&(!f.sha1||s.sha1===f.sha1)){have++;bytes+=s.size||0}
+    });
+    return {total:plan.downloads.length,have,bytes,complete:have===plan.downloads.length,plan};
+  }
+  async function deleteVersion(id){
+    cache.versions[id]=null;
+    delete cache.versions[id];
+    return dbDelete(id);
+  }
+  async function downloadVersion(id,opt,onLog,env){
+    const log=(t,k)=>onLog&&onLog(t,k);
+    self._nebulaAbort=false;
+    const v=await version(id);
+    const plan=buildPlan(v,opt,env);
+    const total=plan.downloads.reduce((s,f)=>s+(f.size||0),0);
+    log('[下载] '+id+'：'+plan.downloads.length+' 个文件，约 '+(total/1048576).toFixed(1)+' MB');
+    const db=await openDB();
+    log(db?'[下载] 存到本机数据库（IndexedDB），关闭页面后仍在':'[下载] 警告：本机存储不可用，只能存在当前页面内存');
+    const res=await downloadAll(plan.downloads,(done,all,f,ok,cached)=>{
+      if(done%5===0||done===all||!ok)log('[下载] '+done+'/'+all+' '+(cached?'命中缓存 ':'')+f.path+(ok?'':' ✗校验失败'));
+    },id);
+    const okCount=res.filter(x=>x.ok).length;
+    const bytes=res.reduce((s,x)=>s+x.size,0);
+    log('[下载] 完成 '+okCount+'/'+res.length+'，共 '+(bytes/1048576).toFixed(1)+' MB',okCount<res.length?'e':'');
+    return {plan,res,ok:okCount===res.length,bytes};
+  }
+  function command(plan,opt){
+    const exe=(opt&&opt.javaExecutable)||plan.vars.java_executable||'java';
+    return [exe,...plan.jvm,plan.mainClass,...plan.game]
+      .filter(x=>x!==''&&x!==undefined&&x!==null)
+      .map(x=>String(x).includes(' ')?'"'+String(x).replace(/"/g,'\\"')+'"':String(x))
+      .join(' ');
+  }
+  async function launch(id,opt,onLog,env){
+    const log=(t,k)=>onLog&&onLog(t,k);
+    self._nebulaAbort=false;
+    const bridge=self.NebulaBridge;
+    log('[Core] 读取版本清单 '+META);
+    const m=await manifest();
+    log('[Core] 清单 '+m.versions.length+' 个版本，最新正式版 '+m.latest.release);
+    log('[Core] 解析版本 '+id);
+    const v=await version(id);
+    log('[Core] 版本元数据已加载'+(v.inheritsFrom?'（继承 '+v.inheritsFrom+'）':''));
+    const plan=buildPlan(v,opt,env);
+    log('[Core] 主类 '+plan.mainClass+'；需要 Java '+plan.javaMajor);
+    log('[Core] classpath '+plan.classpath.length+' 项；待下载 '+plan.downloads.length+' 项');
+    const total=plan.downloads.reduce((s,f)=>s+(f.size||0),0);
+    log('[Core] 总下载量约 '+(total/1048576).toFixed(1)+' MB（不含资源包 objects）');
+    let res;
+    if(bridge&&typeof bridge.download==='function'){
+      log('[Native] 接管下载与校验');
+      res=await bridge.download(plan.downloads,(done,all,f,ok)=>{
+        if(done%8===0||done===all)log('[下载] '+done+'/'+all+' '+f.path+' '+(ok===false?'校验失败':''));
+      });
+    }else{
+      log('[Core] 优先使用本机已下载的文件，缺失部分才联网补下');
+      res=await downloadAll(plan.downloads,(done,all,f,ok,cached)=>{
+        if(done%8===0||done===all)log('[下载] '+done+'/'+all+' '+(cached?'缓存 ':'下载 ')+f.path+(ok?'✓':' ✗校验失败'));
+      },id);
+    }
+    const okCount=res.filter(x=>x.ok!==false).length;
+    log('[Core] 文件校验完成 '+okCount+'/'+res.length);
+    if(okCount<res.length)log('[Core] 有文件校验失败，已中止启动','e');
+    plan.command=command(plan,opt);
+    log('[Core] 启动参数已生成（'+plan.command.length+' 字符）');
+    if(okCount<res.length)return {plan,result:{ok:false,message:'checksum_failed'}};
+    if(bridge&&typeof bridge.exec==='function'){
+      log('[Native] 提交启动请求');
+      const r=await bridge.exec(plan);
+      log('[Native] '+((r&&r.message)||JSON.stringify(r)));
+      return {plan,result:r};
+    }
+    log('[Core] 未检测到 NebulaBridge，未启动进程','w');
+    log('[Core] 命令预览：'+plan.command.slice(0,240)+'…');
+    return {plan,result:{ok:false,message:'needs_native_bridge'}};
+  }
+  return {META,manifest,version,full,matchRules,libArtifacts,subst,expandArgs,buildPlan,downloadAll,downloadVersion,versionStatus,deleteVersion,storedFiles,openDB,setScope,getScope,scopeStats,loaderVersions,loaderFileSpec,downloadLoader,LOADER_URLS,sha1,command,launch,cache,ENV_DEFAULT};
+})();
+
+</script>
+<script>
+const KEY='nebula_launcher_v1';
+const P={
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  layers:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>',
+  gear:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21h-4v-.08A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.04H3v-4h.08A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.04-1.56V3h4v.08A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9v.08A1.7 1.7 0 0 0 20.96 10H21v4h-.08A1.7 1.7 0 0 0 19.4 15z"/>',
+  cube:'<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+  play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+  moon:'<path d="M21 12.8A8 8 0 1 1 11.2 3a6 6 0 0 0 9.8 9.8z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  layoutBack:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+  box:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>',
+  down:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2 2 0 0 1 3 3L7 19l-4 1 1-4z"/>'
+};
+function svg(n){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>'}
+
+// 内置精选版本（离线可用）；全量版本从 Mojang 清单动态加载后追加
+const FEATURED=[
+  {id:'26.3',name:'Minecraft 26.3',type:'正式版',tag:'hot',desc:'最新正式版 · 需要 Java 25 + Vulkan 1.2',mods:'26.3'},
+  {id:'26.1.2',name:'Minecraft 26.1.2',type:'正式版',tag:'hot',desc:'需要 Java 25',mods:'26.1'},
+  {id:'1.21.4',name:'Minecraft 1.21.4',type:'正式版',tag:'',desc:'稳定版，兼容性最好',mods:'1.21'},
+  {id:'1.20.1',name:'Minecraft 1.20.1',type:'正式版',tag:'',desc:'经典稳定版，光影支持最多',mods:'1.20.1'}
+];
+let ALL_VERSIONS=FEATURED.slice();
+const VERSIONS=ALL_VERSIONS; // 保持引用一致
+const TYPE_CN={release:'正式版',snapshot:'快照',old_beta:'旧Beta',old_alpha:'旧Alpha'};
+const APRIL_FOOLS=new Set(['15w14a','1.RV-Pre1','3D Shareware v1.34','20w14infinite','22w13oneblockatatime','23w13a_or_b','24w14potato','25w14craftmine','26w14a']);
+const FOOL_NAME={'15w14a':'爱与抱抱','1.RV-Pre1':'时尚更新','3D Shareware v1.34':'3D 共享软件','20w14infinite':'终极内容（无限维度）','22w13oneblockatatime':'一次一个方块','23w13a_or_b':' voting 投票更新','24w14potato':'毒马铃薯','25w14craftmine':'炼狱 miner','26w14a':'2026 愚人节'};
+const JAVAS=['17','21','25'];
+const RENS=['Turnip','Kopper Zink','VirGL','Freedreno','Vulkan'];
+const DEFAULT_DIRS=[{id:'main',name:'主目录',path:'/sdcard/Android/data/com.nebula.launcher/files'}];
+const DEF={version:'26.3',java:'21',renderer:'Turnip',ram:3,res:100,theme:'dark',isolate:true,account:'Steve',forceLand:0,dirId:'main',dirs:DEFAULT_DIRS};
+let state=Object.assign({},DEF);
+try{Object.assign(state,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(!Array.isArray(state.dirs)||!state.dirs.length)state.dirs=DEFAULT_DIRS.slice();
+let launchTimer=null,lastLogs=[];
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[data-ic]').forEach(el=>{el.innerHTML=svg(el.dataset.ic)});
+$('playIc').innerHTML=svg('play');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function cur(){return VERSIONS.find(v=>v.id===state.version)||VERSIONS[0]}
+function coreIdOf(id){const m={'1.20.1-forge':'1.20.1','1.20.1-fabric':'1.20.1','beta1.4':'beta 1.4'};return m[id]||id}
+function currentDir(){return state.dirs.find(d=>d.id===state.dirId)||state.dirs[0]}
+function applyDir(){Core.setScope(state.dirId)}
+const dlStatus={};
+let verFilter='all',verQuery='';
+async function loadAllVersions(){
+  try{
+    const m=await Core.manifest();
+    ALL_VERSIONS=m.versions.map(v=>{
+      const fool=APRIL_FOOLS.has(v.id);
+      return {
+        id:v.id,
+        name:'Minecraft '+v.id,
+        type:fool?'愚人节':(TYPE_CN[v.type]||v.type),
+        rawType:fool?'aprilfool':v.type,
+        desc:fool?('愚人节 · '+(FOOL_NAME[v.id]||v.id)):
+          (v.type==='release'?'稳定正式版':v.type==='snapshot'?'开发快照':v.type==='old_beta'?'远古 Beta 版':'远古 Alpha 版')+' · '+v.releaseTime.slice(0,10),
+        mods:v.id
+      };
+    });
+    // 把精选里有的合并回显示信息
+    FEATURED.forEach(f=>{const i=ALL_VERSIONS.findIndex(x=>x.id===f.id);if(i>=0)ALL_VERSIONS[i]=Object.assign({},ALL_VERSIONS[i],f,{rawType:'release'})});
+    VERSIONS.length=0;ALL_VERSIONS.forEach(x=>VERSIONS.push(x));
+    const tf=$('typeChips');
+    [['all','全部'],['release','正式'],['snapshot','快照'],['aprilfool','愚人节'],['old_beta','旧Beta'],['old_alpha','旧Alpha']].forEach(([k,label])=>{
+      const b=document.createElement('button');b.className='chip'+(k===verFilter?' on':'');b.textContent=label;b.dataset.tf=k;tf.appendChild(b);
+    });
+    renderVerList();
+  }catch(e){$('verCount').textContent='版本清单加载失败：'+(e.message||e)}
+}
+function filteredVersions(){
+  const q=verQuery.trim().toLowerCase();
+  return VERSIONS.filter(v=>{
+    if(verFilter!=='all'&&v.rawType!==verFilter)return false;
+    if(q&&!v.id.toLowerCase().includes(q)&&!v.name.toLowerCase().includes(q))return false;
+    return true;
+  });
+}
+function renderVerList(){
+  const list=filteredVersions();
+  $('verCount').textContent='共 '+list.length+' 个版本'+(list.length>200?'（显示前 200）':'');
+  $('verList').innerHTML=list.slice(0,200).map(x=>'<div class="ver '+(x.id===state.version?'sel':'')+'" data-v="'+x.id+'">'+
+    '<div class="vico">'+svg('cube')+'</div><div class="vtxt"><b>'+x.name+'</b><span>'+x.desc+'</span></div>'+
+    '<span class="dlmark no" data-mark="'+x.id+'">…</span>'+
+    '<button class="vdel" data-del="'+x.id+'" title="删除已下载">'+svg('trash')+'</button>'+
+    '<div class="check">✓</div></div>').join('');
+  paintDlStatus();
+}
+async function refreshDlStatus(){
+  applyDir();
+  const shown=filteredVersions().slice(0,200);
+  for(const x of shown){
+    try{dlStatus[x.id]=await Core.versionStatus(coreIdOf(x.id),{os:'linux',arch:'aarch64'})}
+    catch(e){dlStatus[x.id]={total:0,have:0,bytes:0,complete:false}}
+  }
+  paintDlStatus();
+}
+function paintDlStatus(){
+  const v=cur(),s=dlStatus[v.id];
+  if(s&&s.total){
+    $('dlState').textContent=s.complete?'已下载到本机':('已下载 '+s.have+'/'+s.total+' 个文件');
+    $('dlSize').textContent=s.complete?((s.bytes/1048576).toFixed(1)+' MB · 可离线启动'):('本机已存 '+(s.bytes/1048576).toFixed(1)+' MB');
+    $('dlBtnTxt').textContent=s.complete?'重新下载':'下载';
+    $('dlBtn').classList.toggle('done',s.complete);
+  }else{
+    $('dlState').textContent='尚未下载';
+    $('dlSize').textContent='先把游戏文件下载到本机';
+    $('dlBtnTxt').textContent='下载';
+    $('dlBtn').classList.remove('done');
+  }
+  const list=$('verList');
+  list.querySelectorAll('.ver').forEach(el=>{
+    const st=dlStatus[el.dataset.v],mk=el.querySelector('.dlmark');
+    if(!mk)return;
+    if(!st||!st.total){mk.className='dlmark no';mk.textContent='未下载';return}
+    if(st.complete){mk.className='dlmark yes';mk.textContent=(st.bytes/1048576).toFixed(0)+' MB';}
+    else{mk.className='dlmark part';mk.textContent=st.have+'/'+st.total;}
+  });
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800)}
+const mq=window.matchMedia('(orientation: landscape)');
+function applyLayout(){
+  const land=state.forceLand===1?true:(state.forceLand===2?false:mq.matches);
+  document.body.classList.toggle('land',land);
+  $('layoutBtn').innerHTML=svg(land?'layoutBack':'layout');
+  $('layoutBtn').title=land?'切回竖屏布局':'切换到横屏布局';
+}
+if(mq.addEventListener)mq.addEventListener('change',()=>{if(state.forceLand===0)applyLayout()});
+$('layoutBtn').onclick=()=>{
+  state.forceLand=document.body.classList.contains('land')?2:1;
+  save();applyLayout();
+  toast(document.body.classList.contains('land')?'已切到横屏布局':'已切回竖屏布局');
+};
+
+function render(){
+  const v=cur();
+  $('heroName').textContent=v.name;
+  $('heroType').textContent=v.type+' · '+v.mods;
+  $('heroDesc').textContent=v.desc;
+  $('heroCube').innerHTML=svg('cube');
+  $('launchSub').textContent=v.name+' · Java '+state.java;
+  $('stJava').textContent='Java '+state.java;
+  $('stRen').textContent=state.renderer;
+  $('stRam').textContent=state.ram+' GB';
+  $('ramVal').textContent=state.ram+' GB';
+  $('resVal').textContent=state.res+'%';
+  $('ram').value=state.ram;$('res').value=state.res;
+  $('accName').textContent=state.account;
+  $('accName2').textContent=state.account;
+  document.documentElement.dataset.theme=state.theme;
+  $('themeBtn').innerHTML=svg(state.theme==='dark'?'moon':'sun');
+  $('subtitle').textContent=state.theme==='dark'?'在手机上，重新定义你的世界':'流畅启动，轻松开玩';
+  $('dirName').textContent=currentDir().name;
+  renderVerList();
+  $('javaChips').innerHTML=JAVAS.map(j=>'<button class="chip '+(j===state.java?'on':'')+'" data-j="'+j+'">Java '+j+(j==='25'?' · 26.x':'')+'</button>').join('');
+  $('renChips').innerHTML=RENS.map(r=>'<button class="chip '+(r===state.renderer?'on':'')+'" data-r="'+r+'">'+r+'</button>').join('');
+  $('isoSw').className='sw '+(state.isolate?'on':'');
+  $('homeHint').textContent=state.version.startsWith('26.')
+    ? '当前选的是 26.x：必须 Java 25 + Vulkan 渲染器。点启动会自动检查，不对会报错告诉你改哪项。'
+    : '点「启动游戏」会先检查环境。26.x 版本必须选 Java 25，否则会在日志里报错并告诉你怎么改。';
+  applyLayout();
+}
+
+function tab(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $('page-'+name).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelector('main').scrollTop=0;
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
+$('verList').onclick=async e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){
+    e.stopPropagation();
+    const id=del.dataset.del;
+    const n=await Core.deleteVersion(coreIdOf(id));
+    delete dlStatus[id];
+    await refreshDlStatus();
+    toast('已删除 '+n+' 个缓存文件');
+    return;
+  }
+  const el=e.target.closest('.ver');
+  if(!el)return;
+  state.version=el.dataset.v;save();render();toast('已选中 '+cur().name);
+};
+$('dlBtn').onclick=()=>downloadCurrent();
+
+// ===== 版本搜索与筛选 =====
+$('verSearch').oninput=e=>{verQuery=e.target.value;renderVerList()};
+$('typeChips').onclick=e=>{
+  const b=e.target.closest('[data-tf]');if(!b)return;
+  verFilter=b.dataset.tf;
+  $('typeChips').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));
+  renderVerList();
+};
+
+// ===== 目录管理 =====
+function renderDirs(){
+  $('dirList').innerHTML=state.dirs.map(d=>'<div class="dir '+(d.id===state.dirId?'sel':'')+'" data-dir="'+d.id+'">'+
+    '<div class="dico">'+svg('folder')+'</div><div class="dtxt"><b>'+d.name+(d.id===state.dirId?' · 当前':'')+'</b>'+
+    '<span class="path">'+d.path+'</span></div>'+
+    (state.dirs.length>1?'<button class="vdel" data-dirdel="'+d.id+'">'+svg('trash')+'</button>':'')+
+    '<button class="vdel" data-diredit="'+d.id+'">'+svg('edit')+'</button></div>').join('');
+}
+$('dirList').onclick=async e=>{
+  const ed=e.target.closest('[data-diredit]');
+  if(ed){
+    e.stopPropagation();
+    const d=state.dirs.find(x=>x.id===ed.dataset.diredit);if(!d)return;
+    const name=prompt('目录名称',d.name);if(name===null)return;
+    const path=prompt('目录路径（Native 层会写到这里）',d.path);if(path===null)return;
+    d.name=name.trim()||d.name;d.path=path.trim()||d.path;
+    save();renderDirs();render();toast('已修改目录');return;
+  }
+  const dl=e.target.closest('[data-dirdel]');
+  if(dl){
+    e.stopPropagation();
+    const id=dl.dataset.dirdel;
+    if(state.dirs.length<=1){toast('至少保留一个目录');return}
+    if(!confirm('删除这个目录配置？已下载文件不会自动删除。'))return;
+    state.dirs=state.dirs.filter(x=>x.id!==id);
+    if(state.dirId===id)state.dirId=state.dirs[0].id;
+    save();applyDir();renderDirs();render();refreshDlStatus();toast('已删除目录');return;
+  }
+  const el=e.target.closest('[data-dir]');if(!el)return;
+  state.dirId=el.dataset.dir;save();applyDir();
+  renderDirs();render();refreshDlStatus();toast('已切换到 '+currentDir().name);
+};
+$('addDir').onclick=()=>{
+  const name=prompt('新目录名称','游戏目录 2');if(!name)return;
+  const path=prompt('目录路径','/sdcard/Android/data/com.nebula.launcher/files2');if(!path)return;
+  const id='dir'+Date.now().toString(36);
+  state.dirs.push({id,name:name.trim(),path:path.trim()});
+  state.dirId=id;save();applyDir();renderDirs();render();refreshDlStatus();toast('已新增并切换目录');
+};
+
+// ===== 模组加载器 =====
+let loaderKind='forge',loaderItems=[];
+function renderLoaderTabs(){
+  $('loaderTabs').innerHTML=[['forge','Forge'],['fabric','Fabric'],['neoforge','NeoForge']].map(([k,label])=>
+    '<button class="chip '+(k===loaderKind?'on':'')+'" data-lk="'+k+'">'+label+'</button>').join('');
+}
+function renderLoaderList(){
+  $('loaderList').innerHTML=loaderItems.map((it,i)=>'<div class="lditem" data-li="'+i+'">'+
+    '<div class="lico">'+(it.kind==='forge'?'🔥':it.kind==='fabric'?'🧵':'⬡')+'</div>'+
+    '<div class="ltxt"><b>'+it.kind+' '+it.version+'</b><span>'+(it.tag||'release')+' · MC '+it.mc+'</span></div>'+
+    '<button class="dlbtn" data-ldl="'+i+'">'+svg('down')+'下载</button></div>').join('');
+  $('loaderCount').textContent=loaderItems.length?('找到 '+loaderItems.length+' 个版本'):'没有找到可用版本';
+}
+$('loaderTabs').onclick=e=>{
+  const b=e.target.closest('[data-lk]');if(!b)return;
+  loaderKind=b.dataset.lk;renderLoaderTabs();loaderItems=[];renderLoaderList();
+};
+$('loaderQuery').onclick=async()=>{
+  const mc=$('loaderMc').value.trim();
+  if(!mc){toast('请填 MC 版本');return}
+  $('loaderCount').textContent='查询中…';
+  try{
+    loaderItems=await Core.loaderVersions(loaderKind,mc);
+    renderLoaderList();
+  }catch(e){
+    $('loaderCount').textContent='查询失败：'+(e.message||e);
+    loaderItems=[];renderLoaderList();
+  }
+};
+$('loaderList').onclick=async e=>{
+  const b=e.target.closest('[data-ldl]');if(!b)return;
+  const it=loaderItems[+b.dataset.ldl];if(!it)return;
+  const log=openTask('下载 '+it.kind+' '+it.version);
+  try{
+    applyDir();
+    const r=await Core.downloadLoader(it,log);
+    endTask(r.ok,'下载完成'+(r.ok?'':'（部分失败）'),r.ok?'已存到当前目录':'部分失败，看日志');
+  }catch(err){
+    log('[错误] '+String((err&&err.message)||err),'e');
+    endTask(false,'下载失败','下载失败，看日志');
+  }
+};
+
+$('javaChips').onclick=e=>{const el=e.target.closest('[data-j]');if(!el)return;state.java=el.dataset.j;save();render();toast('Java 已切换为 '+state.java)};
+$('renChips').onclick=e=>{const el=e.target.closest('[data-r]');if(!el)return;state.renderer=el.dataset.r;save();render();toast('渲染器：'+state.renderer)};
+$('ram').oninput=e=>{state.ram=+e.target.value;$('ramVal').textContent=state.ram+' GB';$('stRam').textContent=state.ram+' GB';save()};
+$('res').oninput=e=>{state.res=+e.target.value;$('resVal').textContent=state.res+'%';save()};
+$('isoRow').onclick=()=>{state.isolate=!state.isolate;save();render();toast('版本隔离已'+(state.isolate?'开启':'关闭'))};
+$('themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();render()};
+$('addAcc').onclick=()=>toast('这是界面演示，暂不支持真实登录');
+$('logRow').onclick=()=>{if(lastLogs.length){showLogs(lastLogs,true)}else toast('还没有启动记录')};
+
+function logLine(txt,type){const d=document.createElement('div');if(type)d.className=type;d.textContent=txt;$('logbox').appendChild(d);$('logbox').scrollTop=9999}
+function showLogs(logs,done){
+  $('logbox').innerHTML='';logs.forEach(x=>logLine(x[0],x[1]));
+  $('logTitle').textContent=done?'启动日志':'正在启动';
+  $('spin').style.display=done?'none':'block';
+  $('stopBtn').textContent=done?'关闭':'停止启动';
+  $('overlay').classList.add('show');
+}
+function closeLogs(){self._nebulaAbort=true;$('overlay').classList.remove('show');if(launchTimer){clearInterval(launchTimer);launchTimer=null}}
+$('stopBtn').onclick=closeLogs;
+$('overlay').onclick=e=>{if(e.target===$('overlay'))closeLogs()};
+
+function openTask(title){
+  lastLogs=[];
+  showLogs([],false);
+  $('logTitle').textContent=title;
+  $('pbar').style.width='4%';
+  return (t,k)=>{
+    lastLogs.push([t,k||'']);
+    logLine(t,k);
+    $('pbar').style.width=Math.min(96,4+lastLogs.length*3)+'%';
+  };
+}
+function endTask(ok,title,msg){
+  $('logTitle').textContent=title;
+  $('spin').style.display='none';
+  $('stopBtn').textContent='关闭';
+  $('pbar').style.width='100%';
+  toast(msg||title);
+}
+const baseDirs=()=>{
+  const b=currentDir().path.replace(/\/$/,'');
+  return {gameDir:b+'/game',assetsDir:b+'/assets',librariesDir:b+'/libraries',versionsDir:b+'/versions',nativeDir:b+'/natives',loggingDir:b+'/logging',javaExecutable:'/data/data/com.nebula.launcher/jre/bin/java'};
+};
+async function downloadCurrent(){
+  const v=cur();
+  const log=openTask('下载 '+v.name);
+  try{
+    const opt={username:state.account,ram:state.ram,width:1280,height:720,dirs:baseDirs()};
+    const r=await Core.downloadVersion(coreIdOf(v.id),opt,log,{os:'linux',arch:'aarch64'});
+    await refreshDlStatus();
+    endTask(r.ok,'下载完成'+(r.ok?'':'（部分失败）'),r.ok?'已存到本机':'部分文件失败，看日志');
+  }catch(e){
+    log('[错误] '+String((e&&e.message)||e),'e');
+    endTask(false,'下载失败','下载失败，看日志');
+  }
+}
+
+async function launch(){
+  if(launchTimer){clearInterval(launchTimer);launchTimer=null}
+  const v=cur();
+  const log=openTask('启动 '+v.name);
+  const need25=v.id.startsWith('26.');
+  if(need25&&state.java!=='25'){
+    log('[检查] '+v.name+' 需要 Java 25，当前是 Java '+state.java,'w');
+    log('[检查] 请到 设置 → Java 版本 切换为 Java 25','e');
+    finishLogs(false);return;
+  }
+  if(need25&&!['Turnip','Kopper Zink','Vulkan'].includes(state.renderer)){
+    log('[检查] 26.x 需要 Vulkan 1.2，当前渲染器 '+state.renderer,'e');
+    log('[检查] 请到 设置 → 渲染器 换成 Turnip 或 Vulkan','e');
+    finishLogs(false);return;
+  }
+  const cid=coreIdOf(v.id);
+  if(cid!==v.id)log('[Core] '+v.name+' 使用原版元数据 '+cid+'，模组由 Native 层追加');
+  try{
+    const st=dlStatus[v.id]||await Core.versionStatus(cid,{os:'linux',arch:'aarch64'});
+    if(!st.complete){
+      log('[检查] 版本还没下载完：'+st.have+'/'+st.total+' 个文件','w');
+      log('[检查] 点主页的「下载」按钮，或版本页右侧下载后再启动','e');
+      finishLogs(false);return;
+    }
+    log('[检查] 本机文件已齐全 '+st.have+'/'+st.total+'，无需重新下载');
+    const opt={username:state.account,ram:state.ram,width:1280,height:720,dirs:baseDirs()};
+    const r=await Core.launch(cid,opt,log,{os:'linux',arch:'aarch64'});
+    window._nebulaPlan=r.plan;
+    $('pbar').style.width='100%';
+    finishLogs(r.result&&r.result.ok===true,r.result&&r.result.message);
+  }catch(e){
+    log('[错误] '+String((e&&e.message)||e),'e');
+    log('[提示] 若网络受限可稍后重试，已解析的版本数据会保留','w');
+    finishLogs(false);
+  }
+}
+function finishLogs(ok,msg){
+  if(launchTimer){clearInterval(launchTimer);launchTimer=null}
+  $('logTitle').textContent=ok?'启动成功':(msg==='needs_native_bridge'?'核心已就绪':'启动未完成');
+  $('spin').style.display='none';
+  $('stopBtn').textContent='关闭';
+  toast(ok?'已启动':(msg==='needs_native_bridge'?'核心就绪 · 待 Native':'启动未完成'));
+}
+function now(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')}
+$('launchBtn').onclick=launch;
+applyDir();
+render();
+renderDirs();
+renderLoaderTabs();
+loadAllVersions().then(()=>refreshDlStatus());
+</script>
+</body>
+</html>
